@@ -22,6 +22,22 @@ const venues = [
   { name: 'Studio 04', address: '56 Wilson Avenue, Brooklyn, NY' },
 ]
 
+const regions = [
+  { name: 'Maharashtra', place: 'Mumbai', point: [129, 275], language: 'Marathi, Malayalam & Hindi', note: 'From crowded local trains to quiet rehearsal rooms, these films find intimacy in the everyday rhythms of Mumbai.' },
+  { name: 'Central India', place: 'Madhya Pradesh', point: [197, 215], language: 'Hindi', note: 'A railway mix-up in a fictional rural setting turns a familiar journey into a story about freedom and identity.' },
+  { name: 'West Bengal', place: 'Bengal countryside', point: [302, 211], language: 'Bengali', note: 'Satyajit Ray’s debut finds wonder and heartbreak in the small moments of a family’s life in rural Bengal.' },
+  { name: 'Gujarat', place: 'Kutch', point: [102, 211], language: 'Gujarati', note: 'Against the dry landscape of Kutch, a group of women find a moment of freedom in a forbidden dance.' },
+]
+
+const indianFilms = [
+  { title: 'All We Imagine as Light', country: 'India', runtime: 118, category: 'Narrative Feature', color: 'rose', director: 'Payal Kapadia', year: 2024, language: 'Malayalam & Hindi', region: 0, synopsis: 'Two nurses and a hospital cook navigate work, love, and loneliness in Mumbai. A journey to the coast makes space for longings the city rarely lets them voice.' },
+  { title: 'Laapataa Ladies', country: 'India', runtime: 122, category: 'Narrative Feature', color: 'rose', director: 'Kiran Rao', year: 2024, language: 'Hindi', region: 1, synopsis: 'Two young brides are accidentally swapped on a train. As their families search for them, each woman gets a chance to imagine a different life.' },
+  { title: 'The Lunchbox', country: 'India', runtime: 104, category: 'Narrative Feature', color: 'rose', director: 'Ritesh Batra', year: 2013, language: 'Hindi', region: 0, synopsis: 'A misdelivered lunchbox starts a correspondence between a lonely housewife and a widowed office worker in Mumbai.' },
+  { title: 'The Disciple', country: 'India', runtime: 128, category: 'Narrative Feature', color: 'rose', director: 'Chaitanya Tamhane', year: 2020, language: 'Marathi', region: 0, synopsis: 'A Hindustani classical vocalist begins to question whether years of devotion to his teacher and tradition can make him the artist he hopes to become.' },
+  { title: 'Pather Panchali', country: 'India', runtime: 125, category: 'Narrative Feature', color: 'rose', director: 'Satyajit Ray', year: 1955, language: 'Bengali', region: 2, synopsis: 'Apu and his sister Durga explore the fields and lanes of their Bengali village while their family struggles to make ends meet.' },
+  { title: 'Hellaro', country: 'India', runtime: 121, category: 'Narrative Feature', color: 'rose', director: 'Abhishek Shah', year: 2019, language: 'Gujarati', region: 3, synopsis: 'In a village in Kutch, a group of women encounter a drummer and reclaim the joy of garba, a dance they have been forbidden to perform.' },
+]
+
 const films = [
   { title: 'When the Pines Go Quiet', country: 'USA', runtime: 108, category: 'Narrative Feature', color: 'rose', director: 'Mara Ellis', synopsis: 'Returning to her hometown after a decade away, a field recordist follows a peculiar silence deep into the woods. A patient, haunting portrait of a place that remembers what its people would rather forget.' },
   { title: 'Sunset on Alameda', country: 'USA', runtime: 92, category: 'Documentary', color: 'amber', director: 'Gabriel Reyes', synopsis: 'On a slow drive down Alameda Street, the people who have made their lives along it tell the story of a Los Angeles seldom seen on screen.' },
@@ -29,7 +45,9 @@ const films = [
   { title: 'Signals from Nowhere', country: 'Canada', runtime: 83, category: 'Experimental', color: 'violet', director: 'Camille Laurent', synopsis: 'Field recordings and radio transmissions trace a speculative conversation between a remote observatory and an unknown listener.' },
   { title: 'A Field in Summer', country: 'France', runtime: 96, category: 'Narrative Feature', color: 'rose', director: 'Léa Mercier', synopsis: 'During one long summer in rural France, a young woman discovers that tending a neglected field brings her closer to a family she barely knows.' },
   { title: 'Concrete Dreams', country: 'UK', runtime: 74, category: 'Documentary', color: 'amber', director: 'Elliot James', synopsis: 'An intimate black-and-white study of the people who move through, work in, and make homes inside Britain’s most unlikely buildings.' },
+  ...indianFilms,
 ]
+const indiaOffset = films.length - indianFilms.length
 
 const timeSlots = [
   { time: '11:00', period: 'AM', label: 'Late Morning' },
@@ -53,11 +71,17 @@ const shortDay = new Intl.DateTimeFormat('en-US', { weekday: 'short' })
 const longDay = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
 const shortMonth = new Intl.DateTimeFormat('en-US', { month: 'short' })
 const dateRange = `${shortMonth.format(dates[0])} ${dates[0].getDate()}–${dates[2].getDate()}, ${dates[0].getFullYear()}`
+const indiaScreenings = [
+  [0, 2, 0], [0, 0, 2], [1, 0, 2], [1, 1, 0], [2, 2, 1], [2, 1, 1],
+].map(([day, slot, venue], index) => ({ id: `india-${index}`, day, slot, venue, film: indiaOffset + index }))
 const screenings = [
+  ...[
   [[0, 0], [1, 1], [2, 0], [3, 2], [4, 1], [5, 2]],
   [[4, 0], [3, 1], [1, 2], [0, 1], [5, 0], [2, 2]],
   [[5, 1], [2, 2], [4, 2], [1, 0], [3, 0], [0, 1]],
-].flatMap((day, dayIndex) => day.map(([film, venue], i) => ({ id: `${dayIndex}-${i}`, day: dayIndex, slot: Math.floor(i / 2), film, venue })))
+  ].flatMap((day, dayIndex) => day.map(([film, venue], i) => ({ id: `${dayIndex}-${i}`, day: dayIndex, slot: Math.floor(i / 2), film, venue }))),
+  ...indiaScreenings,
+]
 type Screening = (typeof screenings)[number]
 
 const badgeColors: Record<string, string> = {
@@ -110,6 +134,130 @@ function Still({ film, className }: { film: number; className: string }) {
   </div>
 }
 
+const featureButton = 'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[4px] bg-wine px-4 py-2 text-sm font-bold text-white hover:bg-[#4e1722]'
+
+function IndiaInvite({ resetRegion }: { resetRegion: () => void }) {
+  return <aside className="relative mt-4 grid overflow-hidden rounded-[5px] border border-line bg-card sm:grid-cols-[156px_1fr] md:grid-cols-[215px_1fr]">
+    <Still film={indiaOffset} className="h-30 sm:h-full sm:min-h-35 [&>img]:absolute [&>img]:inset-0" />
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4 sm:px-6">
+      <div>
+        <p className="text-sm font-bold tracking-[.13em] text-wine uppercase">New / Country spotlight</p>
+        <h2 className="mt-0.5 font-display text-[30px] leading-tight tracking-tight">Indian Cinema</h2>
+        <p className="mt-1 text-sm text-muted">Six films, from the streets of Mumbai to the salt flats of Kutch.</p>
+      </div>
+      <a href="#indian-cinema" onClick={resetRegion} className={featureButton}>Explore the spotlight <Icon name="arrow" size={17} /></a>
+    </div>
+  </aside>
+}
+
+function IndiaCinema({ region, setRegion, open }: { region: number | null; setRegion: (region: number | null) => void; open: (screening: Screening) => void }) {
+  const visibleFilms = indianFilms.map((film, index) => ({ ...film, index })).filter((film) => region === null || film.region === region)
+  return <>
+    <section className="relative isolate mt-5 grid overflow-hidden rounded-[5px] bg-[#54212b] text-[#fff2e2] sm:mt-8 md:min-h-[370px] md:grid-cols-[1fr_1fr]">
+      <div className="relative z-10 flex flex-col items-start justify-center px-6 py-9 sm:px-10 lg:px-12">
+        <p className="flex items-center gap-2.5 text-sm font-bold tracking-[.15em] uppercase"><span className="h-px w-6 bg-[#e2a18f]" /> 01 / Country spotlight</p>
+        <h1 className="mt-3 font-display text-[clamp(3.6rem,8vw,7.4rem)] leading-[.84] tracking-[-.07em]">Indian <em className="block text-[#f2b6a0]">Cinema</em></h1>
+        <p className="mt-5 max-w-[34ch] text-sm leading-relaxed sm:text-base">Six films spanning seven decades, from Ray’s rural Bengal to Kapadia’s Mumbai after dark.</p>
+        <a href="#cinema-atlas" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded border border-[#db9589] px-3.5 text-sm font-semibold hover:bg-[#713041]"><Icon name="pin" size={16} /> Explore the India map <Icon name="arrow" size={16} /></a>
+      </div>
+      <div className="relative min-h-[170px] sm:min-h-[215px]">
+        <Still film={indiaOffset} className="absolute inset-0 [&>img]:absolute [&>img]:inset-0" />
+        <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-[#54212b]/75 via-transparent to-black/70 md:bg-linear-to-r" />
+        <span className="absolute right-4 bottom-4 rounded-sm bg-[#35191d] px-2.5 py-1.5 font-mono text-xs tracking-[.12em] uppercase sm:right-5">Fig. 02 / Mumbai after dark</span>
+      </div>
+    </section>
+    <section aria-labelledby="india-lineup" className="mt-7 pb-10 sm:mt-9">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4">
+        <div>
+          <p className="text-sm font-bold tracking-[.14em] text-wine uppercase">Afterframe selects / India</p>
+          <h2 id="india-lineup" className="mt-1 font-display text-[clamp(2rem,4vw,3.5rem)] leading-none tracking-[-.055em]">The Indian lineup</h2>
+        </div>
+        <p aria-live="polite" className="text-sm text-muted">{visibleFilms.length} {visibleFilms.length === 1 ? 'film' : 'films'} / Curated selection</p>
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filter Indian films by region">
+        {[{ name: 'All regions', id: null }, ...regions.map((item, id) => ({ name: item.name, id }))].map((item) => <button key={item.name} aria-pressed={region === item.id} onClick={() => setRegion(item.id)} className={`min-h-11 cursor-pointer rounded-[4px] border px-3.5 text-sm font-bold ${region === item.id ? 'border-wine bg-wine text-white' : 'border-line bg-card text-wine hover:bg-[#f5e9e8]'}`}>{item.name}</button>)}
+      </div>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {visibleFilms.map((film) => {
+          const screening = indiaScreenings[film.index]
+          return <article key={film.title} className="relative flex min-w-0 flex-col overflow-hidden rounded-[5px] border border-line bg-card hover:border-[#b69796]">
+            <Still film={screening.film} className="aspect-[16/9] [&>img]:absolute [&>img]:inset-0" />
+            <div className="flex flex-1 flex-col px-4 pt-4 pb-3.5 sm:px-5">
+              <p className="text-sm font-bold tracking-wider text-wine uppercase">{regions[film.region].name} / {film.year}</p>
+              <h3 className="mt-1 font-display text-[27px] leading-tight font-semibold tracking-[-.045em]">{film.title}</h3>
+              <p className="mt-1.5 text-sm text-muted">{film.director} · {film.language} · {film.runtime} min</p>
+              <div className="mt-auto pt-3">
+                <button onClick={() => open(screening)} aria-label={`View screening for ${film.title}`} className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 border-t border-line text-left text-sm font-bold text-wine after:absolute after:inset-0 after:rounded-[5px] focus-visible:after:outline-2 focus-visible:after:-outline-offset-2">View screening <Icon name="arrow" size={17} /></button>
+              </div>
+            </div>
+          </article>
+        })}
+      </div>
+      <p className="mt-4 text-sm text-muted">Artwork inspired by the films; not official stills.</p>
+    </section>
+  </>
+}
+
+function IndiaMap({ active }: { active: number }) {
+  const outline = 'M136 32l20 3 18 13 26 4 18 19-8 16 11 17-8 14 14 19 26 21 33 13 28 3 14-9 13 3 13-16 20-4 12-15 18-3 15-11 15 5-5 15-17 9-7 15-16 2-4 23-17 16-6 20-12-7-3-22-15 1-7-11-17 5-26-7 0 12-9 9 5 16-10 15-11 4-14 13-16 10-18 16-9 13-3 20-14 15-11 21-15 20-13 5-12-17-11-24-14-21-9-22-10-19-6-24-9-14-4-19-14 5-10-8-13-2-11-13 12-6-20-7-9-15 16-11 18 3 17-13 14-16 11-14 8-17-9-15 5-14-13-17 6-14-5-15z'
+  return <svg viewBox="40 12 410 410" role="img" aria-label={`Illustrated map of India with ${regions[active].name} highlighted`} className="mx-auto block h-auto w-full max-w-[520px]">
+    <defs>
+      <pattern id="atlas-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0v24" fill="none" stroke="#c99386" strokeOpacity=".26" /></pattern>
+      <pattern id="atlas-land" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="#713041" fillOpacity=".24" /></pattern>
+      <clipPath id="atlas-outline"><path d={outline} /></clipPath>
+    </defs>
+    <rect x="40" y="12" width="410" height="410" fill="url(#atlas-grid)" />
+    <circle cx="243" cy="216" r="162" fill="none" stroke="#ca9084" strokeOpacity=".56" strokeDasharray="3 7" />
+    <path d={outline} fill="#edbba2" stroke="#ffe0c6" strokeWidth="2" strokeLinejoin="round" />
+    <path d={outline} fill="url(#atlas-land)" />
+    <g clipPath="url(#atlas-outline)" fill="none" stroke="#8a4651" strokeWidth="1" strokeOpacity=".55">
+      <path d="m94 163 34 17 33 6 37-10 23 8 33-4 23 10 25-4m-202 42 41-9 30 13 33-11 28 11 38-8 26 11m-172 32 34-6 30 12 22 19 32-5m-94 25 26-2 30 15 19-7m-81-143 24-16 10-27 24-16m-43 84 14 28-8 30 12 33m28-135 3 30-14 27 11 30-7 36m45-103 13 30-15 35" />
+    </g>
+    <path d="m363 320 2 6m2 7 2 5m2 7 1 4m4 9 2 4m-272-21 2 4m-1 8 1 3" fill="none" stroke="#edbba2" strokeWidth="2" strokeLinecap="round" />
+    <path d="M384 67v38m-19-19h38m-25 6 12-12m-12 0 12 12" fill="none" stroke="#edbba2" strokeWidth="1.2" />
+    <text x="384" y="61" textAnchor="middle" fill="#ffe0c6" fontSize="14" fontFamily="monospace">N</text>
+    {regions.map(({ point: [x, y], name }, index) => <g key={name}>
+      {active === index && <circle cx={x} cy={y} r="20" fill="#691f2d" fillOpacity=".22" stroke="#691f2d" strokeWidth="1.5" />}
+      <circle cx={x} cy={y} r="13" fill={active === index ? '#691f2d' : '#fff0df'} stroke="#691f2d" strokeWidth="1.5" />
+      <text x={x} y={y} textAnchor="middle" dominantBaseline="central" fill={active === index ? '#ffffff' : '#691f2d'} fontSize="13" fontWeight="700" fontFamily="monospace">{index + 1}</text>
+    </g>)}
+  </svg>
+}
+
+function CinemaAtlas({ active, setActive, chooseRegion }: { active: number; setActive: (region: number) => void; chooseRegion: (region: number) => void }) {
+  const location = regions[active]
+  const titles = indianFilms.filter((film) => film.region === active)
+  return <section className="pt-7 pb-10 sm:pt-10">
+    <div className="pb-5">
+      <p className="text-sm font-bold tracking-[.14em] text-wine uppercase">02 / Country spotlight</p>
+      <h1 className="mt-1 font-display text-[clamp(2.5rem,7vw,5.7rem)] leading-[.95] tracking-[-.065em]">Cinema <em className="text-wine">Atlas</em></h1>
+      <p className="mt-3 max-w-[58ch] text-base text-muted">Explore the places and languages behind the Indian lineup. Select a region to see the films connected to it.</p>
+    </div>
+    <div className="grid overflow-hidden rounded-[5px] border border-line bg-card lg:grid-cols-[1.2fr_1fr]">
+      <figure className="grid content-center bg-[#54212b] p-4 text-[#fff2e2] sm:p-6">
+        <figcaption className="flex flex-wrap justify-between gap-x-4 gap-y-1 font-mono text-xs font-bold tracking-[.12em] uppercase"><span>Fig. 03 / India</span><span>Illustrated map · Not to scale</span></figcaption>
+        <IndiaMap active={active} />
+      </figure>
+      <div className="min-w-0 px-5 py-5 sm:px-7 sm:py-7">
+        <h2 className="font-display text-3xl tracking-tight">Explore by region</h2>
+        <div role="group" aria-label="Select a region on the map" className="mt-3 grid gap-2 sm:grid-cols-2">
+          {regions.map((item, index) => <button key={item.name} aria-pressed={index === active} onClick={() => setActive(index)} className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-[4px] border px-2.5 py-1.5 text-left text-sm font-semibold ${index === active ? 'border-wine bg-wine text-white' : 'border-line text-wine hover:bg-[#f5e9e8]'}`}>
+            <span className={`grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold ${index === active ? 'bg-paper text-wine' : 'bg-[#f1e4e4]'}`}>{index + 1}</span>{item.name}
+          </button>)}
+        </div>
+        <div className="mt-5 border-t border-line pt-4" aria-live="polite">
+          <p className="text-sm font-bold tracking-wider text-wine uppercase">{location.place} / {titles.length} {titles.length === 1 ? 'film' : 'films'}</p>
+          <h3 className="mt-1 font-display text-3xl tracking-tight">{location.name}</h3>
+          <p className="mt-2 text-sm leading-relaxed text-muted">{location.note}</p>
+          <p className="mt-2 text-sm font-semibold text-wine">Languages: {location.language}</p>
+          <ul className="mt-3 space-y-1 text-sm font-semibold">{titles.map((film) => <li key={film.title}>{film.title}</li>)}</ul>
+        </div>
+        <a href="#indian-cinema" onClick={() => chooseRegion(active)} className={`${featureButton} mt-4`}>See films from this region <Icon name="arrow" size={16} /></a>
+      </div>
+    </div>
+  </section>
+}
+
 function ScreeningCard({ screening, saved, toggle, open }: { screening: Screening; saved: boolean; toggle: () => void; open: () => void }) {
   const film = films[screening.film]
   return <article className="relative flex min-h-[139px] min-w-0 overflow-hidden rounded-[5px] border border-line bg-card hover:border-[#b69796]">
@@ -134,6 +282,7 @@ function ScreeningDetails({ screening, saved, close, toggle }: { screening: Scre
     return () => dialog?.close()
   }, [])
   const film = films[screening.film]
+  const spotlight = indianFilms[screening.film - indiaOffset]
   const venue = venues[screening.venue]
   const slot = timeSlots[screening.slot]
   return <dialog ref={modal} aria-labelledby="screening-title" onCancel={close} onClick={(event) => { if (event.target === event.currentTarget) close() }} className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-auto rounded-lg bg-card p-0 text-ink shadow-xl backdrop:bg-[#27171bc0]">
@@ -141,7 +290,7 @@ function ScreeningDetails({ screening, saved, close, toggle }: { screening: Scre
       <Still film={screening.film} className="h-36 sm:h-48" />
       <button autoFocus aria-label="Close screening details" onClick={close} className="absolute top-3 right-3 grid size-11 cursor-pointer place-items-center rounded-full bg-paper text-wine hover:bg-white"><Icon name="close" /></button>
       <div className="space-y-4 px-6 py-6 sm:px-8">
-        <div><span className={`rounded-[3px] px-2 py-1 text-xs font-semibold ${badgeColors[film.color]}`}>{film.category}</span><h2 id="screening-title" className="mt-2 font-display text-4xl leading-tight tracking-tight">{film.title}</h2><p className="mt-1 text-sm text-muted">Directed by {film.director} · {film.country} · {film.runtime} min</p></div>
+        <div><span className={`rounded-[3px] px-2 py-1 text-xs font-semibold ${badgeColors[film.color]}`}>{spotlight ? 'Indian Cinema Spotlight' : film.category}</span><h2 id="screening-title" className="mt-2 font-display text-4xl leading-tight tracking-tight">{film.title}</h2><p className="mt-1 text-sm text-muted">Directed by {film.director} · {film.country} · {film.runtime} min{spotlight && ` · ${spotlight.year} · ${spotlight.language}`}</p></div>
         <p className="text-[15px] leading-relaxed">{film.synopsis}</p>
         <div className="space-y-1 border-t border-line pt-4 text-sm">
           <p className="flex items-center gap-2"><Icon name="clock" />{longDay.format(dates[screening.day])}, {slot.time} {slot.period} ET</p>
@@ -161,23 +310,48 @@ function readFavorites(): string[] {
   } catch { return [] }
 }
 
+const festivalNav = [
+  { id: 'program', label: 'Program' },
+  { id: 'indian-cinema', label: 'Indian Cinema' },
+  { id: 'cinema-atlas', label: 'Cinema Atlas' },
+  { id: 'saved', label: 'My Schedule' },
+] as const
+type View = (typeof festivalNav)[number]['id']
+function readView(): View {
+  return festivalNav.find(({ id }) => `#${id}` === window.location.hash)?.id ?? 'program'
+}
+
 export default function App() {
   const [day, setDay] = useState(0)
   const [venue, setVenue] = useState('all')
-  const [view, setView] = useState<'program' | 'saved'>('program')
+  const [view, setView] = useState(readView)
+  const [region, setRegion] = useState<number | null>(null)
+  const [atlasRegion, setAtlasRegion] = useState(0)
   const [favorites, setFavorites] = useState(readFavorites)
   const [selected, setSelected] = useState<Screening | null>(null)
   const previousFocus = useRef<HTMLElement | null>(null)
   const heading = useRef<HTMLHeadingElement>(null)
+  const main = useRef<HTMLElement>(null)
 
   useEffect(() => {
     try { sessionStorage.setItem('afterframe-favorites', JSON.stringify(favorites)) } catch { /* The schedule still works without storage. */ }
   }, [favorites])
 
+  useEffect(() => {
+    const onNavigate = () => {
+      setView(readView())
+      setVenue('all')
+      window.scrollTo(0, 0)
+      requestAnimationFrame(() => main.current?.focus({ preventScroll: true }))
+    }
+    window.addEventListener('hashchange', onNavigate)
+    return () => window.removeEventListener('hashchange', onNavigate)
+  }, [])
+
   const toggle = (id: string) => setFavorites((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id])
-  const changeView = (nextView: 'program' | 'saved') => {
-    setVenue('all')
-    setView(nextView)
+  const openScreening = (screening: Screening) => {
+    previousFocus.current = document.activeElement as HTMLElement
+    setSelected(screening)
   }
   const visible = screenings.filter((item) => (view === 'program' ? item.day === day : favorites.includes(item.id)) && (venue === 'all' || item.venue === Number(venue)))
 
@@ -185,24 +359,27 @@ export default function App() {
     <>
       <header className="border-b border-line bg-card">
         <div className="mx-auto flex min-h-[72px] max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2 sm:px-8 lg:px-14">
-          <button onClick={() => changeView('program')} aria-label="Afterframe Film Festival, open program" className="flex min-h-11 cursor-pointer items-center gap-2.5 text-left text-wine">
+          <a href="#program" aria-label="Afterframe Film Festival, open program" className="flex min-h-11 items-center gap-2.5 text-left text-wine">
             <BrandMark />
             <span><span className="block font-display text-[23px] leading-[.94] font-bold tracking-[-0.045em]">afterframe</span><span className="mt-1 block text-xs leading-none font-bold tracking-[.15em] uppercase">Film Festival</span></span>
-          </button>
-          <nav aria-label="Festival" className="flex items-center gap-1 sm:gap-4">
-            <button aria-current={view === 'program' ? 'page' : undefined} onClick={() => changeView('program')} className={`min-h-11 cursor-pointer px-2.5 text-sm font-semibold hover:text-wine sm:px-4 ${view === 'program' ? 'text-wine underline decoration-[1.5px] underline-offset-8' : 'text-muted'}`}>Program</button>
-            <button aria-current={view === 'saved' ? 'page' : undefined} onClick={() => changeView('saved')} className={`flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[4px] border px-2.5 text-sm font-semibold sm:gap-2 sm:px-3.5 ${view === 'saved' ? 'border-wine bg-wine text-white' : 'border-[#d8c2c4] text-wine hover:bg-[#f5e9e8]'}`}>
-              <Icon name="heart" size={17} filled={view === 'saved'} /> My Schedule <span className={`grid min-w-5 place-items-center rounded-full px-1 py-0.5 text-xs leading-4 ${view === 'saved' ? 'bg-paper text-wine' : 'bg-[#f1e4e4]'}`}>{favorites.length}</span>
-            </button>
+          </a>
+          <nav aria-label="Festival" className="flex flex-wrap items-center gap-x-1 gap-y-0.5 sm:gap-x-3">
+            {festivalNav.map(({ id, label }) => <a key={id} href={`#${id}`} aria-current={view === id ? 'page' : undefined} onClick={id === 'indian-cinema' ? () => setRegion(null) : undefined} className={`flex min-h-11 items-center gap-1.5 rounded-[4px] px-2.5 text-sm font-semibold sm:px-3 ${id === 'saved' ? `border ${view === id ? 'border-wine bg-wine text-white' : 'border-[#d8c2c4] text-wine hover:bg-[#f5e9e8]'}` : view === id ? 'text-wine underline decoration-[1.5px] underline-offset-8' : 'text-muted hover:text-wine'}`}>
+              {id === 'saved' && <Icon name="heart" size={17} filled={view === id} />}{label}
+              {id === 'saved' && <span className={`grid min-w-5 place-items-center rounded-full px-1 py-0.5 text-xs leading-4 ${view === id ? 'bg-paper text-wine' : 'bg-[#f1e4e4]'}`}>{favorites.length}</span>}
+            </a>)}
           </nav>
         </div>
       </header>
-      <main className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-14">
+      <main ref={main} tabIndex={-1} className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-14">
+        {view === 'indian-cinema' ? <IndiaCinema region={region} setRegion={setRegion} open={openScreening} />
+        : view === 'cinema-atlas' ? <CinemaAtlas active={atlasRegion} setActive={setAtlasRegion} chooseRegion={setRegion} />
+        : <>
         <section className="relative isolate mt-5 flex min-h-[294px] items-center overflow-hidden rounded-[5px] bg-[#5a202c] text-[#fff2e2] sm:mt-8">
           <HeroArtwork />
           <div className="relative w-full px-6 py-7 sm:px-10 lg:px-12">
             <p className="flex items-center gap-2.5 text-sm font-semibold tracking-[.13em] uppercase"><span className="h-px w-6 shrink-0 bg-[#e2a18f]" /> Independent cinema · 08th edition</p>
-            <h1 className="mt-3 font-display text-[clamp(3rem,6vw,5.8rem)] leading-[.86] font-medium tracking-[-.065em]">Festival <em className="block font-normal text-[#efb39e]">Program</em></h1>
+            <h1 className="mt-3 font-display text-[clamp(3rem,6vw,5.8rem)] leading-[.86] font-medium tracking-[-.065em]">{view === 'saved' ? 'My' : 'Festival'} <em className="block font-normal text-[#efb39e]">{view === 'saved' ? 'Schedule' : 'Program'}</em></h1>
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium">
               <span className="flex items-center gap-2"><Icon name="calendar" size={16} />{dateRange}</span>
               <span className="hidden h-1 w-1 rounded-full bg-[#e3a690] sm:block" />
@@ -212,6 +389,7 @@ export default function App() {
           <span aria-hidden="true" className="absolute right-10 bottom-5 hidden font-mono text-xs tracking-[.18em] text-[#ffe2ce] lg:block">FIG. 01 / PERSISTENCE OF VISION</span>
         </section>
 
+        {view === 'program' && <IndiaInvite resetRegion={() => setRegion(null)} />}
         {view === 'program' && <section aria-label="Festival dates" className="mt-6 grid grid-cols-3 overflow-hidden rounded-[5px] border border-line bg-card">
           {dates.map((date, index) => <button type="button" aria-pressed={day === index} key={date.toISOString()} onClick={() => setDay(index)} className={`flex min-h-[69px] cursor-pointer flex-col items-center justify-center gap-0.5 px-2 py-2 text-center focus-visible:-outline-offset-4 sm:flex-row sm:gap-2.5 ${day === index ? 'bg-wine text-[#fff2e2]' : 'text-wine hover:bg-[#f3e8e6]'} ${index > 0 ? 'border-l border-line' : ''}`}>
             <span className="text-sm font-bold tracking-[.13em] uppercase">{shortDay.format(date)}</span><span className="font-display text-2xl font-semibold tracking-tight sm:text-[29px]">{shortMonth.format(date)} {date.getDate()}</span>
@@ -240,7 +418,7 @@ export default function App() {
             <div className="mx-auto mb-3 grid size-11 place-items-center rounded-full bg-[#f3e5e6] text-wine"><Icon name={venue === 'all' ? 'heart' : 'pin'} size={22} /></div>
             <h3 className="font-display text-2xl font-semibold">{venue !== 'all' ? 'No screenings at this venue' : 'No favorites yet'}</h3>
             <p className="mt-1 text-sm text-muted">{venue !== 'all' ? 'Try a different venue or see the full list.' : 'Tap the heart on a screening to add it here.'}</p>
-            <button onClick={() => venue !== 'all' ? setVenue('all') : changeView('program')} className="mt-4 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded bg-wine px-4 text-sm font-semibold text-white hover:bg-[#4e1722]">{venue !== 'all' ? 'Show all venues' : 'Browse the program'}<Icon name="arrow" size={16} /></button>
+            {venue !== 'all' ? <button onClick={() => setVenue('all')} className={`${featureButton} mt-4`}>Show all venues <Icon name="arrow" size={16} /></button> : <a href="#program" className={`${featureButton} mt-4`}>Browse the program <Icon name="arrow" size={16} /></a>}
           </div> : dates.map((date, dayIndex) => {
             const dayScreenings = visible.filter((item) => item.day === dayIndex)
             if (!dayScreenings.length) return null
@@ -258,13 +436,14 @@ export default function App() {
                     {items.map((item) => <ScreeningCard key={item.id} screening={item} saved={favorites.includes(item.id)} toggle={() => {
                       if (view === 'saved' && favorites.includes(item.id)) heading.current?.focus()
                       toggle(item.id)
-                    }} open={() => { previousFocus.current = document.activeElement as HTMLElement; setSelected(item) }} />)}
+                    }} open={() => openScreening(item)} />)}
                   </div>
                 </div>
               })}
             </div>
           })}
         </section>
+        </>}
       </main>
       <footer className="border-t border-line bg-card"><div className="mx-auto flex max-w-[1440px] flex-wrap justify-between gap-2 px-4 py-5 text-sm text-muted sm:px-8 lg:px-14"><p>Afterframe Film Festival · Brooklyn, NY</p><p>All screening times are Eastern Time.</p></div></footer>
       {selected && <ScreeningDetails screening={selected} saved={favorites.includes(selected.id)} close={() => {
