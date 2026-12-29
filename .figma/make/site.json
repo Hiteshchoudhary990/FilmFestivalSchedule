@@ -1,1 +1,10 @@
-{}
+{
+  "description": "Explore film festival screenings by time and venue, and save favorites to plan a personalized schedule.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
